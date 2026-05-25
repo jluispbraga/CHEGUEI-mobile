@@ -8,12 +8,20 @@ import 'models/employee.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize date formatting for pt_BR
   await initializeDateFormatting('pt_BR', null);
-
-  // Check if user is already logged in
   final employee = await SessionService.getEmployee();
-
   runApp(MyApp(initialEmployee: employee));
+}
+
+class MyApp extends StatelessWidget {
+  final Employee? initialEmployee;
+  const MyApp({super.key, this.initialEmployee});
+  @override Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'CHEGUEI Ponto',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      home: initialEmployee != null ? HomeScreen(employee: initialEmployee!) : const LoginScreen(),
+    );
+  }
 }
