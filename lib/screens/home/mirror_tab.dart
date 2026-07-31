@@ -34,7 +34,7 @@ class _MirrorTabState extends State<MirrorTab> with AutomaticKeepAliveClientMixi
       ])),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator()) : ListView.builder(
         itemCount: _records.length, itemBuilder: (_, i) {
-          final r = _records[i]; final date = DateTime.parse(r.date);
+          final r = _records[i]; final date = DateTime.tryParse(r.date) ?? DateTime.now();
           return Card(margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), child: ListTile(
             title: Text('${date.day}/${date.month} - Trabalhado: ${r.workedDisplay}'),
             subtitle: Text('Saldo: ${r.balanceDisplay ?? '--:--'}'),
