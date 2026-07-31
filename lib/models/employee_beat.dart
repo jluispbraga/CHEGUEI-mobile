@@ -57,6 +57,6 @@ class EmployeeBeat {
 
   bool get hasLocation => latitude != null && longitude != null;
 
-  /// 'en' = Entrada, 'ex' = Saída
+  /// 'en' = Entrada, 'ex' = SaÃ­da
   bool get isEntry => beat.type == 'en';
 }
