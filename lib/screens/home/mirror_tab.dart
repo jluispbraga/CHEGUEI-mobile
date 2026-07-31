@@ -67,7 +67,7 @@ class _MirrorTabState extends State<MirrorTab> with AutomaticKeepAliveClientMixi
     super.build(context);
     return Column(
       children: [
-        // ── Month selector ─────────────────────────────────────────────
+        // â”€â”€ Month selector â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Row(
@@ -110,13 +110,13 @@ class _MirrorTabState extends State<MirrorTab> with AutomaticKeepAliveClientMixi
             ],
           ),
         ),
-        // ── Records list ───────────────────────────────────────────────
+        // â”€â”€ Records list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _records.isEmpty
                   ? Center(
-                      child: Text('Nenhum registro neste mês.',
+                      child: Text('Nenhum registro neste mÃªs.',
                         style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: Colors.grey.shade400)),
                     )
                   : ListView.separated(
