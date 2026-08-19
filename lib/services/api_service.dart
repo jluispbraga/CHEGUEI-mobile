@@ -9,6 +9,22 @@ import '../models/paginated_result.dart';
 import '../services/session_service.dart';
 
 class ApiService {
+  // ── Helper ────────────────────────────────────────────────────────────────
+  static String extractErrorMessage(http.Response response, String fallback) {
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        final error = decoded['error'] ?? decoded['detail'] ?? decoded['message'];
+        if (error != null && error.toString().trim().isNotEmpty) {
+          return error.toString().trim();
+        }
+      }
+    } catch (_) {
+      // Ignora falhas de parse caso a resposta não seja JSON válido (ex: HTML 500/502)
+    }
+    return fallback;
+  }
+
   static Future<Map<String, String>> _getHeaders() async {
     final token = await SessionService.getToken();
     print('DEBUG TOKEN: $token');
@@ -18,36 +34,58 @@ class ApiService {
     };
   }
 
+  // ── Auth ──────────────────────────────────────────────────────────────────
   static Future<Employee> employeeLogin({required String username, required String password}) async {
-    final response = await http.post(Uri.parse(kEmployeeLoginUrl), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'username': username, 'password': password}));
+    final response = await http.post(
+      Uri.parse(kEmployeeLoginUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': username, 'password': password}),
+    );
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       final employee = Employee.fromJson(data);
       if (data['token'] != null) await SessionService.saveEmployee(employee, token: data['token']);
       return employee;
     }
-    throw ApiException(jsonDecode(response.body)['error'] ?? 'Erro', response.statusCode);
+    final error = extractErrorMessage(response, 'Erro ao fazer login');
+    throw ApiException(error, response.statusCode);
   }
+
+  // ── Beat ──────────────────────────────────────────────────────────────────
   static Future<Map<String, dynamic>> registerBeat({double? latitude, double? longitude}) async {
     final body = <String, dynamic>{};
-    if (latitude != null) { body['latitude'] = latitude; body['longitude'] = longitude; }
+    if (latitude != null) {
+      body['latitude'] = latitude;
+      body['longitude'] = longitude;
+    }
     final headers = await _getHeaders();
     final response = await http.post(Uri.parse(kBeatUrl), headers: headers, body: jsonEncode(body));
     if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
-    throw ApiException(jsonDecode(response.body)['error'] ?? 'Erro', response.statusCode);
+    final error = extractErrorMessage(response, 'Erro ao registrar ponto');
+    throw ApiException(error, response.statusCode);
   }
+
+  // ── Employee Beats (today's timeline) ─────────────────────────────────────
   static Future<List<EmployeeBeat>> fetchTodayBeats({required int employeeId, required String date}) async {
-    final uri = Uri.parse(kEmployeeBeatUrl).replace(queryParameters: {'employee_id': employeeId.toString(), 'date': date, 'expand': 'beat', 'limit': '50'});
+    final uri = Uri.parse(kEmployeeBeatUrl).replace(queryParameters: {
+      'employee_id': employeeId.toString(),
+      'date': date,
+      'expand': 'beat',
+      'limit': '50',
+    });
     final headers = await _getHeaders();
     final response = await http.get(uri, headers: headers);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-    if (data is! Map<String, dynamic>) return null;
+      if (data is! Map<String, dynamic>) return null as dynamic;
       final results = (data['results'] as List? ?? data as List);
       return results.map((e) => EmployeeBeat.fromJson(e)).toList();
     }
-    throw ApiException('Erro', response.statusCode);
+    final error = extractErrorMessage(response, 'Erro ao buscar pontos');
+    throw ApiException(error, response.statusCode);
   }
+
+  // ── Journey Records (mirror / espelho) ─────────────────────────────────────
   static Future<PaginatedResult<JourneyRecord>> fetchJourneyRecords({required int employeeId, String? startDate, String? endDate, int limit = 31}) async {
     final params = <String, String>{'employee_id': employeeId.toString(), 'limit': limit.toString()};
     if (startDate != null) params['start_date'] = startDate;
@@ -56,13 +94,16 @@ class ApiService {
     final headers = await _getHeaders();
     final response = await http.get(uri, headers: headers);
     if (response.statusCode == 200) return PaginatedResult.fromJson(jsonDecode(response.body), (item) => JourneyRecord.fromJson(item));
-    throw ApiException('Erro', response.statusCode);
+    final error = extractErrorMessage(response, 'Erro ao buscar espelho');
+    throw ApiException(error, response.statusCode);
   }
+
   static Future<JourneyRecord?> fetchTodayRecord({required int employeeId, required String date}) async {
     final records = await fetchJourneyRecords(employeeId: employeeId, startDate: date, endDate: date, limit: 1);
     return records.results.isNotEmpty ? records.results.first : null;
   }
 }
+
 class ApiException implements Exception {
   final String message;
   final int statusCode;
