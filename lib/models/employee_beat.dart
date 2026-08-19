@@ -14,11 +14,15 @@ class EmployeeBeat {
   factory EmployeeBeat.fromJson(Map<String, dynamic> json) {
     final beatData = json['beat'] is Map ? Beat.fromJson(json['beat'] as Map<String, dynamic>) : Beat(id: (json['beat'] as num?)?.toInt() ?? 0, type: '', typeDisplay: '');
     return EmployeeBeat(
-      id: (json['id'] as num).toInt(),
-      employeeId: (json['employee'] is Map ? (json['employee']['id'] as num) : (json['employee'] as num)).toInt(),
-      date: json['date'] as String, beat: beatData,
-      latitude: (json['latitude'] as num?)?.toDouble(), longitude: (json['longitude'] as num?)?.toDouble(),
-      createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      id:         (json['id'] as num).toInt(),
+      employeeId: (json['employee'] is Map
+          ? (json['employee']['id'] as num)
+          : (json['employee'] as num)).toInt(),
+      date:       json['date'] as String,
+      beat:       beatData,
+      latitude:   (json['latitude']  as num?)?.toDouble(),
+      longitude:  (json['longitude'] as num?)?.toDouble(),
+      createdAt:  DateTime.tryParse(json['created_at']?.toString() ?? '')?.toLocal() ?? DateTime.now(),
     );
   }
   String get timeDisplay {
