@@ -42,6 +42,7 @@ class ApiService {
     final response = await http.get(uri, headers: headers);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
+    if (data is! Map<String, dynamic>) return null;
       final results = (data['results'] as List? ?? data as List);
       return results.map((e) => EmployeeBeat.fromJson(e)).toList();
     }
