@@ -28,13 +28,25 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     setState(() => _loadingData = true);
     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
     try {
-      final results = await Future.wait([ApiService.fetchTodayBeats(employeeId: widget.employee.id, date: today), ApiService.fetchTodayRecord(employeeId: widget.employee.id, date: today)]);
-      if (mounted) setState(() { _todayBeats = results[0] as List<EmployeeBeat>; _todayRecord = results[1] as JourneyRecord?; _loadingData = false; });
-    } catch (_) { if (mounted) setState(() => _loadingData = false); }
+      final results = await Future.wait(
+        [
+          ApiService.fetchTodayBeats(employeeId: widget.employee.id, date: today),
+          ApiService.fetchTodayRecord(employeeId: widget.employee.id, date: today),
+        ],
+      );
+      if (mounted) setState(() {
+        _todayBeats  = results[0] as List<EmployeeBeat>;
+        _todayRecord = results[1] as JourneyRecord?;
+        _loadingData = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingData = false);
+    }
   }
 
   Future<void> _registerBeat() async {
     if (_registering) return;
+    if (!mounted) return;
     setState(() { _registering = true; _beatMessage = null; });
     double? lat, lng;
     try {
@@ -49,11 +61,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     } catch (_) {}
     try {
       final result = await ApiService.registerBeat(latitude: lat, longitude: lng);
-      setState(() { _beatMessage = '✓ ${result['beat_type_label']} registrada'; _beatSuccess = true; });
+      setState(() {
+        _beatMessage = '✓ ${result['beat_type_label']} registrada';
+        _beatSuccess = true;
+      });
       await _loadToday();
     } catch (e) {
-      setState(() { _beatMessage = e.toString(); _beatSuccess = false; });
-    } finally { if (mounted) setState(() => _registering = false); }
+      setState(() {
+        _beatMessage = e.toString();
+        _beatSuccess = false;
+      });
+    } finally {
+      if (mounted) setState(() => _registering = false);
+    }
   }
 
   Future<void> _logout() async { await SessionService.clear(); if (mounted) Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const LoginScreen()), (_) => false); }
