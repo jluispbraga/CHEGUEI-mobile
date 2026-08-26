@@ -60,7 +60,11 @@ class ApiService {
     }
     final headers = await _getHeaders();
     final response = await http.post(Uri.parse(kBeatUrl), headers: headers, body: jsonEncode(body));
-    if (response.statusCode == 200) return jsonDecode(response.body) as Map<String, dynamic>;
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data is Map<String, dynamic>) return data;
+      throw const ApiException('Resposta inválida do servidor', 200);
+    }
     final error = extractErrorMessage(response, 'Erro ao registrar ponto');
     throw ApiException(error, response.statusCode);
   }
