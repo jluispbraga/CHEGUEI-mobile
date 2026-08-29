@@ -35,9 +35,9 @@ class _LoginScreenState extends State<LoginScreen> {
         decoration: const BoxDecoration(gradient: LinearGradient(colors: [kColorPrimary, kColorPrimaryDark, kColorPrimaryDeep])),
         child: SafeArea(child: Column(children: [
           Expanded(flex: 3, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Container(width: 72, height: 72, decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), shape: BoxShape.circle, border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5)), child: const Icon(Icons.access_time_rounded, size: 38, color: Colors.white)),
+            Container(width: 72, height: 72, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1.5)), child: const Icon(Icons.access_time_rounded, size: 38, color: Colors.white)),
             const SizedBox(height: 16), const Text('CHEGUEI', style: TextStyle(fontFamily: kFontFamily, fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white)),
-            Text('Controle de Jornada', style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: Colors.white.withOpacity(0.75))),
+            Text('Controle de Jornada', style: TextStyle(fontFamily: kFontFamily, fontSize: 14, color: Colors.white.withValues(alpha: 0.75))),
           ])),
           Expanded(flex: 5, child: Container(padding: const EdgeInsets.fromLTRB(24, 32, 24, 24), decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
             child: SingleChildScrollView(child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

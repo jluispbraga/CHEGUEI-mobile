@@ -27,7 +27,6 @@ class ApiService {
 
   static Future<Map<String, String>> _getHeaders() async {
     final token = await SessionService.getToken();
-    print('DEBUG TOKEN: $token');
     return {
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Token $token',
@@ -115,12 +114,3 @@ class ApiException implements Exception {
   @override
   String toString() => message;
 }
-
-  String _extractErrorMessage(dynamic response) {
-    try {
-      if (response is Map<String, dynamic>) {
-        return response['detail']?.toString() ?? response['message']?.toString() ?? 'Erro desconhecido';
-      }
-    } catch (_) {}
-    return 'Erro na requisição';
-  }

@@ -17,6 +17,6 @@ class PaginatedResult<T> {
         results: list.map((e) => fromJson(e as Map<String, dynamic>)).toList(),
       );
     }
-    return PaginatedResult(count: 0, results: []);
+    return const PaginatedResult(count: 0, results: []);
   }
 }
