@@ -80,9 +80,18 @@ class ApiService {
     final response = await http.get(uri, headers: headers);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data is! Map<String, dynamic>) return null as dynamic;
-      final results = (data['results'] as List? ?? data as List);
-      return results.map((e) => EmployeeBeat.fromJson(e)).toList();
+      final List rawList;
+      if (data is List) {
+        rawList = data;
+      } else if (data is Map && data['results'] is List) {
+        rawList = data['results'] as List;
+      } else {
+        return <EmployeeBeat>[];
+      }
+      return rawList
+          .whereType<Map>()
+          .map((e) => EmployeeBeat.fromJson(e.cast<String, dynamic>()))
+          .toList();
     }
     final error = extractErrorMessage(response, 'Erro ao buscar pontos');
     throw ApiException(error, response.statusCode);
