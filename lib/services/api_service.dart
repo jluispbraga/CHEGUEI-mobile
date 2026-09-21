@@ -39,7 +39,7 @@ class ApiService {
       Uri.parse(kEmployeeLoginUrl),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'username': username, 'password': password}),
-    );
+    ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       final employee = Employee.fromJson(data);
@@ -58,7 +58,9 @@ class ApiService {
       body['longitude'] = longitude;
     }
     final headers = await _getHeaders();
-    final response = await http.post(Uri.parse(kBeatUrl), headers: headers, body: jsonEncode(body));
+    final response = await http
+        .post(Uri.parse(kBeatUrl), headers: headers, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data is Map<String, dynamic>) return data;
@@ -77,7 +79,7 @@ class ApiService {
       'limit': '50',
     });
     final headers = await _getHeaders();
-    final response = await http.get(uri, headers: headers);
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       final List rawList;
@@ -104,7 +106,7 @@ class ApiService {
     if (endDate != null) params['end_date'] = endDate;
     final uri = Uri.parse(kJourneyRecordUrl).replace(queryParameters: params);
     final headers = await _getHeaders();
-    final response = await http.get(uri, headers: headers);
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) return PaginatedResult.fromJson(jsonDecode(response.body), (item) => JourneyRecord.fromJson(item));
     final error = extractErrorMessage(response, 'Erro ao buscar espelho');
     throw ApiException(error, response.statusCode);
