@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../app_config.dart';
 import '../models/employee.dart';
-import '../models/employee_beat.dart';
 import '../models/journey_record.dart';
 import '../models/paginated_result.dart';
+import '../models/time_mirror.dart';
 
 import '../services/session_service.dart';
 
@@ -70,35 +70,6 @@ class ApiService {
     throw ApiException(error, response.statusCode);
   }
 
-  // ── Employee Beats (today's timeline) ─────────────────────────────────────
-  static Future<List<EmployeeBeat>> fetchTodayBeats({required int employeeId, required String date}) async {
-    final uri = Uri.parse(kEmployeeBeatUrl).replace(queryParameters: {
-      'employee_id': employeeId.toString(),
-      'date': date,
-      'expand': 'beat',
-      'limit': '50',
-    });
-    final headers = await _getHeaders();
-    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final List rawList;
-      if (data is List) {
-        rawList = data;
-      } else if (data is Map && data['results'] is List) {
-        rawList = data['results'] as List;
-      } else {
-        return <EmployeeBeat>[];
-      }
-      return rawList
-          .whereType<Map>()
-          .map((e) => EmployeeBeat.fromJson(e.cast<String, dynamic>()))
-          .toList();
-    }
-    final error = extractErrorMessage(response, 'Erro ao buscar pontos');
-    throw ApiException(error, response.statusCode);
-  }
-
   // ── Journey Records (mirror / espelho) ─────────────────────────────────────
   static Future<PaginatedResult<JourneyRecord>> fetchJourneyRecords({required int employeeId, String? startDate, String? endDate, int limit = 31}) async {
     final params = <String, String>{'employee_id': employeeId.toString(), 'limit': limit.toString()};
@@ -115,6 +86,20 @@ class ApiService {
   static Future<JourneyRecord?> fetchTodayRecord({required int employeeId, required String date}) async {
     final records = await fetchJourneyRecords(employeeId: employeeId, startDate: date, endDate: date, limit: 1);
     return records.results.isNotEmpty ? records.results.first : null;
+  }
+
+  // ── Time Mirror (espelho calculado pela API: esperado, trabalhado, extras, faltas) ──
+  static Future<TimeMirror> fetchTimeMirror({required int employeeId, required String startDate, required String endDate}) async {
+    final uri = Uri.parse(kTimeMirrorUrl).replace(queryParameters: {
+      'employee_id': employeeId.toString(),
+      'start_date': startDate,
+      'end_date': endDate,
+    });
+    final headers = await _getHeaders();
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 200) return TimeMirror.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    final error = extractErrorMessage(response, 'Erro ao buscar espelho de ponto');
+    throw ApiException(error, response.statusCode);
   }
 }
 

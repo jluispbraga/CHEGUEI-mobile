@@ -6,6 +6,7 @@ const String kEmployeeLoginUrl   = '$kBaseUrl/registration/employee/login/';
 const String kBeatUrl            = '$kBaseUrl/beat/journey_record/beat/';
 const String kEmployeeBeatUrl    = '$kBaseUrl/registration/employee_beat/';
 const String kJourneyRecordUrl   = '$kBaseUrl/beat/journey_record/';
+const String kTimeMirrorUrl      = '$kBaseUrl/beat/payroll/mirror/';
 
 const String kSessionEmployee    = 'employee';
 
@@ -19,6 +20,8 @@ const Color kColorTextPrimary  = Color(0xFF1E293B);
 const Color kColorTextSecond   = Color(0xFF64748B);
 const Color kColorSuccess      = Color(0xFF10B981);
 const Color kColorError        = Color(0xFFDC2626);
+const Color kColorWarning      = Color(0xFFD97706);
+const Color kColorBorder       = Color(0xFFE2E8F0);
 
 const String kFontFamily = 'Montserrat';
 
