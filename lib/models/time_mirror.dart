@@ -1,5 +1,5 @@
 /// Situação de um dia no espelho de ponto.
-enum MirrorDayStatus { dayOff, absence, inProgress, incomplete, positive, negative, onTime }
+enum MirrorDayStatus { dayOff, holiday, absence, inProgress, incomplete, positive, negative, onTime }
 
 /// Um dia do espelho de ponto, como devolvido por `GET /beat/payroll/mirror/`.
 class MirrorDay {
@@ -14,6 +14,9 @@ class MirrorDay {
   final int extraMinutes;
   final int absenceMinutes;
   final int delayMinutes;
+  /// Feriado (nacional/local) ou dia ponte: nome e tipo ("national", "holiday", "bridge").
+  final String? holidayName;
+  final String? holidayKind;
 
   const MirrorDay({
     required this.date,
@@ -27,6 +30,8 @@ class MirrorDay {
     this.extraMinutes = 0,
     this.absenceMinutes = 0,
     this.delayMinutes = 0,
+    this.holidayName,
+    this.holidayKind,
   });
 
   /// A API envia horas decimais; arredonda para minutos inteiros.
@@ -44,12 +49,21 @@ class MirrorDay {
         extraMinutes: _hoursToMinutes(json['extra_50']) + _hoursToMinutes(json['extra_100']),
         absenceMinutes: _hoursToMinutes(json['absence']),
         delayMinutes: _hoursToMinutes(json['delay']),
+        holidayName: json['holiday_name'] as String?,
+        holidayKind: json['holiday_kind'] as String?,
       );
 
   /// Marcações do dia na ordem em que acontecem (só as existentes).
   List<String> get marks => [checkIn, lunchStart, lunchEnd, checkOut].whereType<String>().toList();
 
   bool get hasMarks => marks.isNotEmpty;
+
+  bool get isHoliday => holidayName != null;
+
+  bool get isBridgeDay => holidayKind == 'bridge';
+
+  /// "Feriado" ou "Dia ponte", para exibir junto com o nome.
+  String? get holidayLabel => !isHoliday ? null : (isBridgeDay ? 'Dia ponte' : 'Feriado');
 
   /// Saldo do dia em minutos: horas extras menos faltas e atrasos.
   int get balanceMinutes => extraMinutes - absenceMinutes - delayMinutes;
@@ -58,6 +72,7 @@ class MirrorDay {
 
   MirrorDayStatus status(DateTime now) {
     if (absenceMinutes > 0) return MirrorDayStatus.absence;
+    if (!hasMarks && isHoliday) return MirrorDayStatus.holiday;
     if (!hasMarks) return isToday(now) && !isWeekend ? MirrorDayStatus.inProgress : MirrorDayStatus.dayOff;
     if (checkOut == null) return isToday(now) ? MirrorDayStatus.inProgress : MirrorDayStatus.incomplete;
     if (balanceMinutes > 0) return MirrorDayStatus.positive;

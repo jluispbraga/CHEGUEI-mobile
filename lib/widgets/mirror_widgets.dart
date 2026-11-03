@@ -9,7 +9,7 @@ extension MirrorDayStatusStyle on MirrorDayStatus {
     MirrorDayStatus.positive => kColorSuccess,
     MirrorDayStatus.negative || MirrorDayStatus.incomplete => kColorWarning,
     MirrorDayStatus.absence => kColorError,
-    MirrorDayStatus.onTime || MirrorDayStatus.inProgress => kColorPrimary,
+    MirrorDayStatus.onTime || MirrorDayStatus.inProgress || MirrorDayStatus.holiday => kColorPrimary,
     MirrorDayStatus.dayOff => kColorTextSecond,
   };
 }
@@ -26,6 +26,7 @@ class DayResultChip extends StatelessWidget {
       MirrorDayStatus.inProgress => 'Em andamento',
       MirrorDayStatus.incomplete => 'Sem saída',
       MirrorDayStatus.dayOff => 'Folga',
+      MirrorDayStatus.holiday => day.isBridgeDay ? 'Ponte' : 'Feriado',
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

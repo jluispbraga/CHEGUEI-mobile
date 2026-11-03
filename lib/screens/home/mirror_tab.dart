@@ -158,7 +158,12 @@ class _MirrorTabState extends State<MirrorTab> with AutomaticKeepAliveClientMixi
           DayResultChip(day: day, now: now),
         ]),
         const SizedBox(height: 16),
-        _DetailRow(label: 'Previsto', value: day.expectedMinutes > 0 ? formatMinutes(day.expectedMinutes) : 'Folga'),
+        if (day.isHoliday) Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
+          Icon(day.isBridgeDay ? Icons.beach_access_rounded : Icons.celebration_rounded, size: 18, color: kColorPrimary),
+          const SizedBox(width: 8),
+          Expanded(child: Text('${day.holidayLabel}: ${day.holidayName}', style: const TextStyle(fontFamily: kFontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: kColorPrimary))),
+        ])),
+        _DetailRow(label: 'Previsto', value: day.expectedMinutes > 0 ? formatMinutes(day.expectedMinutes) : (day.isHoliday ? 'Sem expediente' : 'Folga')),
         _DetailRow(label: 'Entrada', value: shortTime(day.checkIn) ?? '--:--'),
         _DetailRow(label: 'Saída para almoço', value: shortTime(day.lunchStart) ?? '--:--'),
         _DetailRow(label: 'Retorno do almoço', value: shortTime(day.lunchEnd) ?? '--:--'),
@@ -179,9 +184,11 @@ class _DayTile extends StatelessWidget {
   const _DayTile({required this.day, required this.now, required this.onTap});
   @override Widget build(BuildContext context) {
     final isToday = day.isToday(now);
-    final expected = day.isWeekend && !day.hasMarks
-        ? 'Folga semanal'
-        : day.expectedMinutes > 0 ? 'Previsto ${formatMinutes(day.expectedMinutes)}' : 'Sem jornada prevista';
+    final expected = day.isHoliday
+        ? '${day.holidayLabel} · ${day.holidayName}'
+        : day.isWeekend && !day.hasMarks
+            ? 'Folga semanal'
+            : day.expectedMinutes > 0 ? 'Previsto ${formatMinutes(day.expectedMinutes)}' : 'Sem jornada prevista';
     return InkWell(onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), child: Row(children: [
       Container(
         width: 52, padding: const EdgeInsets.symmetric(vertical: 8),
@@ -193,7 +200,10 @@ class _DayTile extends StatelessWidget {
       ),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(expected, style: const TextStyle(fontFamily: kFontFamily, fontSize: 12, color: kColorTextSecond)),
+        Row(children: [
+          if (day.isHoliday) ...[Icon(day.isBridgeDay ? Icons.beach_access_rounded : Icons.celebration_rounded, size: 14, color: kColorPrimary), const SizedBox(width: 4)],
+          Flexible(child: Text(expected, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFontFamily, fontSize: 12, color: day.isHoliday ? kColorPrimary : kColorTextSecond, fontWeight: day.isHoliday ? FontWeight.w600 : FontWeight.w400))),
+        ]),
         if (day.hasMarks) ...[const SizedBox(height: 6), DayMarksRow(day: day, now: now)],
       ])),
       const SizedBox(width: 8),

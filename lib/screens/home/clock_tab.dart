@@ -135,7 +135,11 @@ class _ClockTabState extends State<ClockTab> with AutomaticKeepAliveClientMixin 
   }
 
   Widget _buildWorkedTodayCard() {
-    final expected = _todayMirror?.expectedMinutes ?? 0;
+    final today = _todayMirror;
+    final expected = today?.expectedMinutes ?? 0;
+    final caption = today != null && today.isHoliday
+        ? 'Trabalhadas hoje\n${today.holidayLabel}: ${today.holidayName}'
+        : expected > 0 ? 'Trabalhadas hoje\nde ${formatMinutes(expected)} previstas' : 'Trabalhadas hoje\nsem jornada prevista';
     return InfoCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const IconBadge(icon: Icons.timelapse_rounded, color: kColorAccent),
       const SizedBox(height: 14),
@@ -144,7 +148,7 @@ class _ClockTabState extends State<ClockTab> with AutomaticKeepAliveClientMixin 
         return Text(worked == 0 ? '--:--' : formatMinutes(worked), style: const TextStyle(fontFamily: kFontFamily, fontSize: 28, fontWeight: FontWeight.w800, color: kColorTextPrimary));
       }),
       const SizedBox(height: 2),
-      Text(expected > 0 ? 'Trabalhadas hoje\nde ${formatMinutes(expected)} previstas' : 'Trabalhadas hoje\nsem jornada prevista', style: const TextStyle(fontFamily: kFontFamily, fontSize: 12, color: kColorTextSecond, height: 1.4)),
+      Text(caption, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: kFontFamily, fontSize: 12, color: kColorTextSecond, height: 1.4)),
     ]));
   }
 
