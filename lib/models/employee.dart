@@ -10,9 +10,10 @@ class Employee {
     final ent  = json['enterprise'] is Map ? json['enterprise'] as Map<String, dynamic> : null;
     return Employee(
       id: (json['id'] as num).toInt(),
-      username: user?['username'] as String? ?? '',
-      name: user?['name'] as String? ?? '',
-      enterprise: ent?['name'] as String?,
+      // Formato da API (user/enterprise aninhados) ou o formato plano salvo por toJson() na sessão
+      username: user?['username'] as String? ?? json['username'] as String? ?? '',
+      name: user?['name'] as String? ?? json['name'] as String? ?? '',
+      enterprise: ent?['name'] as String? ?? (json['enterprise'] is String ? json['enterprise'] as String : null),
       isActive: json['is_active'] as bool? ?? true,
     );
   }
