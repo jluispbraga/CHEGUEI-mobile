@@ -51,14 +51,15 @@ class _ClockTabState extends State<ClockTab> with AutomaticKeepAliveClientMixin 
     }
   }
 
-  Future<({double lat, double lng})?> _currentPosition() async {
+  Future<({double lat, double lng, double accuracy})?> _currentPosition() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
       var perm = await Geolocator.checkPermission();
       if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
       if (perm != LocationPermission.whileInUse && perm != LocationPermission.always) return null;
-      final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high).timeout(const Duration(seconds: 5));
-      return (lat: pos.latitude, lng: pos.longitude);
+      // 10 s: no iPhone o primeiro fix do GPS (e o navegador) pode demorar mais que 5 s.
+      final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high).timeout(const Duration(seconds: 10));
+      return (lat: pos.latitude, lng: pos.longitude, accuracy: pos.accuracy);
     } catch (_) {
       return null;
     }
@@ -69,7 +70,7 @@ class _ClockTabState extends State<ClockTab> with AutomaticKeepAliveClientMixin 
     setState(() { _registering = true; _message = null; });
     final position = await _currentPosition();
     try {
-      final result = await ApiService.registerBeat(latitude: position?.lat, longitude: position?.lng);
+      final result = await ApiService.registerBeat(latitude: position?.lat, longitude: position?.lng, accuracy: position?.accuracy);
       _message = '${result['beat_type_label']} registrada às ${DateFormat('HH:mm').format(officialNow())}';
       _messageIsError = false;
       widget.dataVersion.value++;
@@ -131,6 +132,13 @@ class _ClockTabState extends State<ClockTab> with AutomaticKeepAliveClientMixin 
       ])),
       const SizedBox(height: 18),
       PrimaryButton(label: _registering ? 'Registrando...' : _buttonLabel, icon: Icons.fingerprint_rounded, loading: _registering, onTap: _registering ? null : _registerBeat),
+      const SizedBox(height: 10),
+      // Transparência (LGPD): o local é coletado só no momento da batida, se o aparelho permitir.
+      const Row(children: [
+        Icon(Icons.location_on_outlined, size: 14, color: kColorTextSecond),
+        SizedBox(width: 4),
+        Expanded(child: Text('Sua localização é registrada junto com cada batida, se o aparelho permitir.', style: TextStyle(fontFamily: kFontFamily, fontSize: 12, color: kColorTextSecond))),
+      ]),
     ]));
   }
 

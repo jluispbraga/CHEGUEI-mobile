@@ -51,11 +51,12 @@ class ApiService {
   }
 
   // ── Beat ──────────────────────────────────────────────────────────────────
-  static Future<Map<String, dynamic>> registerBeat({double? latitude, double? longitude}) async {
+  static Future<Map<String, dynamic>> registerBeat({double? latitude, double? longitude, double? accuracy}) async {
     final body = <String, dynamic>{};
     if (latitude != null) {
       body['latitude'] = latitude;
       body['longitude'] = longitude;
+      if (accuracy != null) body['accuracy'] = accuracy;
     }
     final headers = await _getHeaders();
     final response = await http

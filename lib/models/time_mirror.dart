@@ -1,6 +1,28 @@
 /// Situação de um dia no espelho de ponto.
 enum MirrorDayStatus { dayOff, holiday, absence, inProgress, incomplete, positive, negative, onTime }
 
+/// Onde uma marcação foi feita (GPS do aparelho no momento da batida).
+class PunchLocation {
+  final double latitude;
+  final double longitude;
+  /// Raio de incerteza em metros, quando o aparelho informa.
+  final double? accuracy;
+
+  const PunchLocation({required this.latitude, required this.longitude, this.accuracy});
+
+  static PunchLocation? fromJson(dynamic json) {
+    if (json is! Map || json['latitude'] is! num || json['longitude'] is! num) return null;
+    return PunchLocation(
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      accuracy: (json['accuracy'] as num?)?.toDouble(),
+    );
+  }
+
+  /// Link que abre o ponto no app de mapas do aparelho (ou no navegador).
+  Uri get mapsUri => Uri.https('maps.google.com', '/', {'q': '$latitude,$longitude'});
+}
+
 /// Um dia do espelho de ponto, como devolvido por `GET /beat/payroll/mirror/`.
 class MirrorDay {
   final DateTime date;
@@ -17,6 +39,8 @@ class MirrorDay {
   /// Feriado (nacional/local) ou dia ponte: nome e tipo ("national", "holiday", "bridge").
   final String? holidayName;
   final String? holidayKind;
+  /// Local de cada marcação, pela chave da API: check_in, lunch_start, lunch_end, check_out.
+  final Map<String, PunchLocation> locations;
 
   const MirrorDay({
     required this.date,
@@ -32,7 +56,16 @@ class MirrorDay {
     this.delayMinutes = 0,
     this.holidayName,
     this.holidayKind,
+    this.locations = const {},
   });
+
+  static Map<String, PunchLocation> _locationsFromJson(dynamic json) {
+    if (json is! Map) return const {};
+    return {
+      for (final entry in json.entries)
+        if (PunchLocation.fromJson(entry.value) case final location?) entry.key as String: location,
+    };
+  }
 
   /// A API envia horas decimais; arredonda para minutos inteiros.
   static int _hoursToMinutes(dynamic hours) => (((hours as num?) ?? 0) * 60).round();
@@ -51,6 +84,7 @@ class MirrorDay {
         delayMinutes: _hoursToMinutes(json['delay']),
         holidayName: json['holiday_name'] as String?,
         holidayKind: json['holiday_kind'] as String?,
+        locations: _locationsFromJson(json['locations']),
       );
 
   /// Marcações do dia na ordem em que acontecem (só as existentes).

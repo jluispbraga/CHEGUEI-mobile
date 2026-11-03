@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../app_config.dart';
 import '../../models/employee.dart';
 import '../../models/time_mirror.dart';
@@ -164,10 +165,11 @@ class _MirrorTabState extends State<MirrorTab> with AutomaticKeepAliveClientMixi
           Expanded(child: Text('${day.holidayLabel}: ${day.holidayName}', style: const TextStyle(fontFamily: kFontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: kColorPrimary))),
         ])),
         _DetailRow(label: 'Previsto', value: day.expectedMinutes > 0 ? formatMinutes(day.expectedMinutes) : (day.isHoliday ? 'Sem expediente' : 'Folga')),
-        _DetailRow(label: 'Entrada', value: shortTime(day.checkIn) ?? '--:--'),
-        _DetailRow(label: 'Saída para almoço', value: shortTime(day.lunchStart) ?? '--:--'),
-        _DetailRow(label: 'Retorno do almoço', value: shortTime(day.lunchEnd) ?? '--:--'),
-        _DetailRow(label: 'Saída', value: shortTime(day.checkOut) ?? '--:--'),
+        _DetailRow(label: 'Entrada', value: shortTime(day.checkIn) ?? '--:--', location: day.locations['check_in']),
+        _DetailRow(label: 'Saída para almoço', value: shortTime(day.lunchStart) ?? '--:--', location: day.locations['lunch_start']),
+        _DetailRow(label: 'Retorno do almoço', value: shortTime(day.lunchEnd) ?? '--:--', location: day.locations['lunch_end']),
+        _DetailRow(label: 'Saída', value: shortTime(day.checkOut) ?? '--:--', location: day.locations['check_out']),
+        if (day.locations.isNotEmpty) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Toque no alfinete para ver onde o ponto foi batido.', style: TextStyle(fontFamily: kFontFamily, fontSize: 12, color: kColorTextSecond))),
         const Divider(height: 24, color: kColorBorder),
         _DetailRow(label: 'Trabalhado', value: formatMinutes(day.workedMinutes), bold: true),
         if (day.extraMinutes > 0) _DetailRow(label: 'Horas extras', value: '+${formatMinutes(day.extraMinutes)}', color: kColorSuccess),
@@ -227,9 +229,19 @@ class _Metric extends StatelessWidget {
 
 class _DetailRow extends StatelessWidget {
   final String label; final String value; final Color color; final bool bold;
-  const _DetailRow({required this.label, required this.value, this.color = kColorTextPrimary, this.bold = false});
+  /// Local da marcação: mostra um alfinete que abre o ponto no mapa.
+  final PunchLocation? location;
+  const _DetailRow({required this.label, required this.value, this.color = kColorTextPrimary, this.bold = false, this.location});
   @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(children: [
     Expanded(child: Text(label, style: const TextStyle(fontFamily: kFontFamily, fontSize: 14, color: kColorTextSecond))),
+    if (location case final loc?) InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => launchUrl(loc.mapsUri, mode: LaunchMode.externalApplication),
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.location_on_rounded, size: 18, color: kColorPrimary),
+        if (loc.accuracy != null) Text('±${loc.accuracy!.round()} m', style: const TextStyle(fontFamily: kFontFamily, fontSize: 11, color: kColorTextSecond)),
+      ])),
+    ),
     Text(value, style: TextStyle(fontFamily: kFontFamily, fontSize: 15, fontWeight: bold ? FontWeight.w800 : FontWeight.w700, color: color)),
   ]));
 }
