@@ -49,6 +49,18 @@ void main() {
     });
   });
 
+  test('feriado e dia ponte sem marcações não são falta', () {
+    final holiday = day({'date': '2026-11-02', 'expected_hours': 0.0, 'holiday_name': 'Finados', 'holiday_kind': 'national'});
+    expect(holiday.status(now), MirrorDayStatus.holiday);
+    expect(holiday.holidayLabel, 'Feriado');
+    final bridge = day({'date': '2026-10-30', 'expected_hours': 0.0, 'holiday_name': 'Ponte', 'holiday_kind': 'bridge'});
+    expect(bridge.isBridgeDay, isTrue);
+    expect(bridge.holidayLabel, 'Dia ponte');
+    final worked = day({'expected_hours': 0.0, 'holiday_name': 'Finados', 'holiday_kind': 'national', 'check_in': '08:00', 'check_out': '12:00', 'worked_hours': 4.0, 'extra_100': 4.0});
+    expect(worked.status(now), MirrorDayStatus.positive);
+    expect(worked.balanceMinutes, 240);
+  });
+
   test('formatBalance usa sinal e HH:MM', () {
     expect(formatBalance(27), '+00:27');
     expect(formatBalance(-83), '-01:23');
