@@ -61,6 +61,20 @@ void main() {
     expect(worked.balanceMinutes, 240);
   });
 
+  test('locais das marcações vêm da API e ignoram entradas inválidas', () {
+    final day = MirrorDay.fromJson({
+      'date': '2026-11-03', 'expected_hours': 8, 'worked_hours': 4, 'check_in': '08:00',
+      'locations': {
+        'check_in': {'latitude': -3.1019, 'longitude': -60.025, 'accuracy': 12.5},
+        'check_out': {'latitude': 'x'},
+      },
+    });
+    expect(day.locations.keys, ['check_in']);
+    expect(day.locations['check_in']!.accuracy, 12.5);
+    expect(day.locations['check_in']!.mapsUri.toString(), 'https://maps.google.com/?q=-3.1019%2C-60.025');
+    expect(MirrorDay.fromJson({'date': '2026-11-03'}).locations, isEmpty);
+  });
+
   test('formatBalance usa sinal e HH:MM', () {
     expect(formatBalance(27), '+00:27');
     expect(formatBalance(-83), '-01:23');
