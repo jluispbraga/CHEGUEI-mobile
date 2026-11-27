@@ -25,6 +25,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.44.9'  # versão fixa: o stable mais novo marca material.dart como deprecated e o analyze falha
           cache: true
 
       - name: Install Dependencies
