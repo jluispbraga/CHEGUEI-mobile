@@ -65,11 +65,11 @@ CHEGUEI-mobile/
    flutter pub get
    ```
 
-3. **Configurar variáveis de ambiente (`.env`)**:
-   Certifique-se de que o arquivo `.env` aponte para a URL da API backend:
-   ```env
-   API_BASE_URL=http://10.0.2.2:8000/api/   # Para emulador Android
-   # ou http://localhost:8000/api/          # Para iOS Simulator / Desktop / Web
+3. **Endereço da API**:
+   O endereço é definido no build, com `--dart-define=API_BASE_URL=...` (padrão: `http://127.0.0.1:8000/api`):
+   ```bash
+   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api            # Emulador Android
+   flutter build apk --release --dart-define=API_BASE_URL=https://<api>/api   # APK de produção
    ```
 
 4. **Executar o aplicativo**:
