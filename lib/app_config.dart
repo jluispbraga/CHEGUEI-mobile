@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-const String kBaseUrl = 'http://127.0.0.1:8000/api'; // using localhost so web and windows work
+// localhost so web and windows work; defina o endereço real no build: --dart-define=API_BASE_URL=https://<api>/api
+const String kBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://127.0.0.1:8000/api');
 
 const String kEmployeeLoginUrl   = '$kBaseUrl/registration/employee/login/';
 const String kBeatUrl            = '$kBaseUrl/beat/journey_record/beat/';
